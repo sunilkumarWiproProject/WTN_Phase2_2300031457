@@ -1,0 +1,41 @@
+{
+  "info": {
+    "name": "Student Management (via API Gateway)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [{ "key": "baseUrl", "value": "http://localhost:8080" }],
+  "item": [
+    {
+      "name": "Students",
+      "item": [
+        { "name": "Register student", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/api/students", "body": { "mode": "raw", "raw": "{\n  \"firstName\": \"Asha\",\n  \"lastName\": \"Rao\",\n  \"email\": \"asha@example.com\"\n}" } } },
+        { "name": "List students", "request": { "method": "GET", "url": "{{baseUrl}}/api/students" } },
+        { "name": "Get student 1", "request": { "method": "GET", "url": "{{baseUrl}}/api/students/1" } },
+        { "name": "Update student 1", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/api/students/1", "body": { "mode": "raw", "raw": "{\n  \"firstName\": \"Asha\",\n  \"lastName\": \"Rao-Singh\",\n  \"email\": \"asha@example.com\"\n}" } } },
+        { "name": "Register invalid email (expect 400)", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/api/students", "body": { "mode": "raw", "raw": "{\n  \"firstName\": \"X\",\n  \"lastName\": \"Y\",\n  \"email\": \"not-an-email\"\n}" } } },
+        { "name": "Delete student 1", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/students/1" } }
+      ]
+    },
+    {
+      "name": "Courses",
+      "item": [
+        { "name": "Create course", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/api/courses", "body": { "mode": "raw", "raw": "{\n  \"code\": \"CS101\",\n  \"title\": \"Introduction to Computer Science\",\n  \"credits\": 4\n}" } } },
+        { "name": "List courses", "request": { "method": "GET", "url": "{{baseUrl}}/api/courses" } },
+        { "name": "Get course 1", "request": { "method": "GET", "url": "{{baseUrl}}/api/courses/1" } },
+        { "name": "Update course 1", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/api/courses/1", "body": { "mode": "raw", "raw": "{\n  \"code\": \"CS101\",\n  \"title\": \"Computer Science Basics\",\n  \"credits\": 4\n}" } } },
+        { "name": "Delete course 1", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/courses/1" } }
+      ]
+    },
+    {
+      "name": "Marks",
+      "item": [
+        { "name": "Record marks", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/api/marks", "body": { "mode": "raw", "raw": "{\n  \"studentId\": 1,\n  \"courseId\": 1,\n  \"score\": 92\n}" } } },
+        { "name": "List marks", "request": { "method": "GET", "url": "{{baseUrl}}/api/marks" } },
+        { "name": "Marks of student 1", "request": { "method": "GET", "url": "{{baseUrl}}/api/marks/student/1" } },
+        { "name": "Update marks 1", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/api/marks/1", "body": { "mode": "raw", "raw": "{\n  \"studentId\": 1,\n  \"courseId\": 1,\n  \"score\": 75\n}" } } },
+        { "name": "Record marks unknown student (expect 404)", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/api/marks", "body": { "mode": "raw", "raw": "{\n  \"studentId\": 9999,\n  \"courseId\": 1,\n  \"score\": 50\n}" } } },
+        { "name": "Delete marks 1", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/marks/1" } }
+      ]
+    }
+  ]
+}

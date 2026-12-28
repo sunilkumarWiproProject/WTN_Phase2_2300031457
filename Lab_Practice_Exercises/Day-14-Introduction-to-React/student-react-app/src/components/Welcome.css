@@ -1,0 +1,24 @@
+.welcome-card {
+  max-width: 420px;
+  margin: 40px auto;
+  padding: 24px 32px;
+  border: 1px solid #ccc;
+  border-radius: 12px;
+  text-align: left;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.welcome-card h1 {
+  margin-top: 0;
+  font-size: 1.8rem;
+}
+
+.welcome-card ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.welcome-card li {
+  padding: 4px 0;
+}

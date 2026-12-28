@@ -1,0 +1,12 @@
+body { margin: 0; font-family: Arial, sans-serif; background: #f4f6f8; color: #222; }
+.app { min-height: 100vh; display: flex; flex-direction: column; }
+.header, .footer { background: #2c3e50; color: #fff; text-align: center; padding: 1rem; }
+.header h1, .footer p { margin: 0; }
+.main { flex: 1; display: flex; gap: 1.5rem; padding: 1.5rem; flex-wrap: wrap; }
+.student-list { flex: 2; min-width: 300px; }
+.student-details { flex: 1; min-width: 250px; background: #fff; padding: 1rem; border-radius: 8px; align-self: flex-start; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; }
+.card { background: #fff; padding: 1rem; border-radius: 8px; border: 2px solid transparent; box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+.card.selected { border-color: #3498db; }
+.card h3 { margin-top: 0; }
+.card button { background: #3498db; color: #fff; border: 0; padding: .5rem .8rem; border-radius: 4px; cursor: pointer; }

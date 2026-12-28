@@ -1,0 +1,12 @@
+target/
+.idea/
+*.iml
+.vscode/
+*.log
+
+# Local run output (may contain machine-specific data)
+jars.txt
+db.txt
+scripts/*-result.txt
+scripts/git-check.txt
+scripts/git-push.ps1
