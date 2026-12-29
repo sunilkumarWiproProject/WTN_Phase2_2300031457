@@ -1,0 +1,36 @@
+<h2>Students</h2>
+
+<table>
+  <thead>
+    <tr><th>ID</th><th>Name</th><th>Course</th><th>Grade</th><th>Actions</th></tr>
+  </thead>
+  <tbody>
+    @for (s of students(); track s.id) {
+      <tr>
+        <td>{{ s.id }}</td>
+        <td>{{ s.name }}</td>
+        <td>{{ s.course }}</td>
+        <td>{{ s.grade }}</td>
+        <td>
+          <button (click)="select(s.id)">View</button>
+          <button (click)="bumpGrade(s)">+1 Grade</button>
+          <button (click)="remove(s.id)">Delete</button>
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>
+
+<h3>Add student</h3>
+<input [(ngModel)]="newName" placeholder="Name" />
+<input [(ngModel)]="newCourse" placeholder="Course" />
+<input [(ngModel)]="newGrade" type="number" placeholder="Grade" />
+<button (click)="add()">Add</button>
+
+<h3>Detail (child component with lifecycle hooks)</h3>
+<button (click)="toggleDetail()">{{ showDetail() ? 'Destroy' : 'Create' }} detail component</button>
+@if (showDetail()) {
+  <app-student-detail [student]="selected()">
+    <small>Projected content</small>
+  </app-student-detail>
+}
