@@ -1,0 +1,18 @@
+# Angular
+student-app/node_modules/
+student-app/dist/
+student-app/.angular/
+
+# Spring Boot / Maven
+student-api/target/
+
+# Logs and temp files
+*.log
+*.txt
+
+# IDE / OS
+.idea/
+.vscode/
+.kiro/
+Thumbs.db
+.DS_Store

@@ -1,0 +1,27 @@
+<h2>Students</h2>
+
+<ul>
+  @for (s of students; track s.id) {
+    <li>
+      {{ s.id }} - {{ s.name }} ({{ s.course }})
+      <button (click)="rename(s, s.name + '*')">Update</button>
+      <button (click)="remove(s.id)">Delete</button>
+    </li>
+  }
+</ul>
+
+<input [(ngModel)]="newName" placeholder="Name" />
+<input [(ngModel)]="newCourse" placeholder="Course" />
+<button (click)="add()">Add</button>
+
+<h3>Find Student by ID</h3>
+<input type="number" [(ngModel)]="searchId" placeholder="Student ID" />
+<button (click)="find()">Find</button>
+
+@if (searched) {
+  @if (foundStudent) {
+    <p>Found: {{ foundStudent.id }} - {{ foundStudent.name }} ({{ foundStudent.course }})</p>
+  } @else {
+    <p>No student found with ID {{ searchId }}</p>
+  }
+}

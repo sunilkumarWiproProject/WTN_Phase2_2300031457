@@ -1,0 +1,15 @@
+# Angular
+angular-app/node_modules/
+angular-app/dist/
+angular-app/.angular/
+angular-app/out-tsc/
+
+# Spring Boot / Maven
+springboot-api/target/
+
+# IDE / OS
+.vscode/
+.idea/
+*.iml
+.DS_Store
+Thumbs.db

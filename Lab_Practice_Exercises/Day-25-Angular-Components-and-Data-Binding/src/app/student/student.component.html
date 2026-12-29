@@ -1,0 +1,62 @@
+<h2>StudentComponent</h2>
+
+<!-- Exercise 2: Interpolation -->
+<section class="card">
+  <h3>Exercise 2: Interpolation</h3>
+  <p>Name: {{ studentName }}</p>
+  <p>Roll No: {{ rollNo }}</p>
+  <p>Course: {{ course }}</p>
+  <p>Marks: {{ marks }} / 100</p>
+  <p>Grade: {{ getGrade() }}</p>
+  <p>Expression: {{ marks + 5 }} (marks + 5 bonus)</p>
+  <p>Uppercase: {{ studentName.toUpperCase() }}</p>
+</section>
+
+<!-- Exercise 3: Property binding -->
+<section class="card">
+  <h3>Exercise 3: Property Binding</h3>
+  <img [src]="photoUrl" [alt]="studentName" width="80" height="80" />
+  <p>
+    <input type="text" [value]="course" readonly />
+  </p>
+  <p>
+    <button [disabled]="isSubmitDisabled">Submit</button>
+    <span> (disabled = {{ isSubmitDisabled }})</span>
+  </p>
+  <p [class.active]="isActive" [style.font-weight]="isActive ? 'bold' : 'normal'">
+    Status: {{ isActive ? 'Active' : 'Inactive' }}
+  </p>
+</section>
+
+<!-- Exercise 4: Event binding -->
+<section class="card">
+  <h3>Exercise 4: Event Binding</h3>
+  <button (click)="onGreet()">Greet</button>
+  <button (click)="toggleSubmit()">Toggle Submit Button</button>
+  <button (click)="toggleActive()">Toggle Status</button>
+  @if (message) {
+    <p>{{ message }}</p>
+  }
+  <p>
+    <input type="text" placeholder="Type something..." (keyup)="onKeyUp($event)" />
+  </p>
+  <p>You typed: {{ lastKey }}</p>
+</section>
+
+<!-- Exercise 5: Two-way binding with ngModel -->
+<section class="card">
+  <h3>Exercise 5: Two-way Binding (ngModel)</h3>
+  <label>
+    Name:
+    <input type="text" [(ngModel)]="studentName" />
+  </label>
+  <label>
+    City:
+    <input type="text" [(ngModel)]="city" />
+  </label>
+  <label>
+    Marks:
+    <input type="number" [(ngModel)]="marks" min="0" max="100" />
+  </label>
+  <p>Hello {{ studentName }} from {{ city }}. Your grade is {{ getGrade() }}.</p>
+</section>

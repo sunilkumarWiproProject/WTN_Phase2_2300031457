@@ -1,0 +1,18 @@
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.filter {
+  width: 100%;
+  max-width: 400px;
+}
+.table-container {
+  overflow: auto;
+  table {
+    width: 100%;
+  }
+}
+.error {
+  color: var(--mat-sys-error);
+}
