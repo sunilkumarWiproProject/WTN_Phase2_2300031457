@@ -1,0 +1,56 @@
+server:
+  port: 8085
+
+spring:
+  application:
+    name: result-service
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/result_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true}
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:root}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  kafka:
+    bootstrap-servers: ${KAFKA_SERVERS:localhost:9092}
+    producer:
+      properties:
+        max.block.ms: 3000
+    consumer:
+      group-id: result-service
+      auto-offset-reset: earliest
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+
+management:
+  info:
+    env:
+      enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:change-this-secret-to-at-least-32-characters-long-please}
+  internal:
+    key: ${INTERNAL_KEY:internal-service-key}
+  result:
+    pass-percentage: 40
+
+# Shown when the instance link on the Eureka dashboard is clicked (/actuator/info)
+info:
+  app:
+    name: result-service
+    project: Online Examination and Assessment System
+    module: Result Generation, Student Performance Analytics
+    description: Computes percentage, grade, pass/fail and rank; exam and student analytics
+    endpoints: /api/results/me, /api/results/exam/{id}, /api/results/analytics/exam/{id}, /api/results/analytics/student/{id}
+    kafka: consumes exam-submitted, produces result-published
+    database: result_db
+    port: ${server.port}

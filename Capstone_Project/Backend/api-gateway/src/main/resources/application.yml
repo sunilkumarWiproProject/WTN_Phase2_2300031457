@@ -1,0 +1,130 @@
+server:
+  port: ${GATEWAY_PORT:9000}
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins:
+              - "http://localhost:5173"
+              - "http://localhost:3000"
+            allowedMethods: "*"
+            allowedHeaders: "*"
+            allowCredentials: true
+      routes:
+        - id: auth-service
+          uri: lb://auth-service
+          predicates:
+            - Path=/api/auth/**
+        - id: question-service
+          uri: lb://question-service
+          predicates:
+            - Path=/api/questions/**
+        - id: exam-service
+          uri: lb://exam-service
+          predicates:
+            - Path=/api/exams/**
+        - id: assessment-service
+          uri: lb://assessment-service
+          predicates:
+            - Path=/api/assessments/**
+        - id: result-service
+          uri: lb://result-service
+          predicates:
+            - Path=/api/results/**
+        - id: notification-service
+          uri: lb://notification-service
+          predicates:
+            - Path=/api/notifications/**
+        # OpenAPI specs of the services, shown together in the gateway's Swagger UI.
+        # /docs/<service> is rewritten to that service's /v3/api-docs.
+        - id: openapi-auth
+          uri: lb://auth-service
+          predicates:
+            - Path=/docs/auth-service
+          filters:
+            - RewritePath=/docs/auth-service, /v3/api-docs
+        - id: openapi-question
+          uri: lb://question-service
+          predicates:
+            - Path=/docs/question-service
+          filters:
+            - RewritePath=/docs/question-service, /v3/api-docs
+        - id: openapi-exam
+          uri: lb://exam-service
+          predicates:
+            - Path=/docs/exam-service
+          filters:
+            - RewritePath=/docs/exam-service, /v3/api-docs
+        - id: openapi-assessment
+          uri: lb://assessment-service
+          predicates:
+            - Path=/docs/assessment-service
+          filters:
+            - RewritePath=/docs/assessment-service, /v3/api-docs
+        - id: openapi-result
+          uri: lb://result-service
+          predicates:
+            - Path=/docs/result-service
+          filters:
+            - RewritePath=/docs/result-service, /v3/api-docs
+        - id: openapi-notification
+          uri: lb://notification-service
+          predicates:
+            - Path=/docs/notification-service
+          filters:
+            - RewritePath=/docs/notification-service, /v3/api-docs
+
+# Swagger UI for the whole system: http://localhost:9000/swagger-ui.html (choose a service at the top right)
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    urls-primary-name: auth-service
+    urls:
+      - name: auth-service
+        url: /docs/auth-service
+      - name: question-service
+        url: /docs/question-service
+      - name: exam-service
+        url: /docs/exam-service
+      - name: assessment-service
+        url: /docs/assessment-service
+      - name: result-service
+        url: /docs/result-service
+      - name: notification-service
+        url: /docs/notification-service
+    persist-authorization: true
+    display-request-duration: true
+    try-it-out-enabled: true
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:change-this-secret-to-at-least-32-characters-long-please}
+
+management:
+  info:
+    env:
+      enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+# Shown when the instance link on the Eureka dashboard is clicked (/actuator/info)
+info:
+  app:
+    name: api-gateway
+    project: Online Examination and Assessment System
+    description: Single entry point; validates the JWT (Bearer header or HttpOnly cookie) and routes /api/** to services through Eureka
+    routes: /api/auth, /api/questions, /api/exams, /api/assessments, /api/results, /api/notifications
+    blocked: /internal/** returns 404 from outside
+    port: ${server.port}

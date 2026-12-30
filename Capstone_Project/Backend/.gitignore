@@ -1,0 +1,20 @@
+# Maven build output
+target/
+*.class
+
+# Logs from start-all.ps1
+logs/
+*.log
+
+# Local secrets (MySQL password, JWT secret) - never commit; copy local-env.example.ps1 instead
+local-env.ps1
+.env
+.env.local
+
+# Database backups contain password hashes - never commit
+database/backups/
+
+# IDE
+.idea/
+*.iml
+.vscode/

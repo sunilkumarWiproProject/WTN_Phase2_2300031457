@@ -1,0 +1,77 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: exam-service
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/exam_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true}
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:root}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  kafka:
+    bootstrap-servers: ${KAFKA_SERVERS:localhost:9092}
+    producer:
+      properties:
+        max.block.ms: 3000
+  cloud:
+    openfeign:
+      circuitbreaker:
+        enabled: true
+      client:
+        config:
+          default:
+            connectTimeout: 2000
+            readTimeout: 8000
+
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+        permittedNumberOfCallsInHalfOpenState: 2
+  timelimiter:
+    configs:
+      default:
+        timeoutDuration: 10s
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+
+management:
+  info:
+    env:
+      enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health,info,circuitbreakers
+  health:
+    circuitbreakers:
+      enabled: true
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:change-this-secret-to-at-least-32-characters-long-please}
+  internal:
+    key: ${INTERNAL_KEY:internal-service-key}
+
+# Shown when the instance link on the Eureka dashboard is clicked (/actuator/info)
+info:
+  app:
+    name: exam-service
+    project: Online Examination and Assessment System
+    module: Examination Creation and Scheduling
+    description: Builds exams from the question bank via Feign (Resilience4j circuit breaker) and schedules them
+    endpoints: /api/exams, /api/exams/{id}/schedule, /api/exams/{id}/detail, /internal/exams/{id}/full
+    kafka: produces exam-scheduled
+    database: exam_db
+    port: ${server.port}

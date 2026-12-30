@@ -1,0 +1,46 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: question-service
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/question_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true}
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:root}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+
+management:
+  info:
+    env:
+      enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:change-this-secret-to-at-least-32-characters-long-please}
+  internal:
+    key: ${INTERNAL_KEY:internal-service-key}
+
+# Shown when the instance link on the Eureka dashboard is clicked (/actuator/info)
+info:
+  app:
+    name: question-service
+    project: Online Examination and Assessment System
+    module: Question Bank Management, MCQ and Programming Question Management
+    description: Stores MCQ and programming questions by subject, topic and difficulty
+    endpoints: /api/questions (create, update, delete, search), /api/questions/subjects, /internal/questions/batch, /internal/questions/random
+    kafka: none
+    database: question_db
+    port: ${server.port}

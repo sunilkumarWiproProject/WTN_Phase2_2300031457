@@ -1,0 +1,655 @@
+{
+  "info": {
+    "name": "Online Examination and Assessment System",
+    "description": "All REST APIs through the API gateway. Run the folders in order (Collection Runner or Newman). Tokens and ids are captured automatically into collection variables. Cookies are disabled so the 401 tests are not affected by Postman's cookie jar.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "protocolProfileBehavior": { "disableCookies": true },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:9000" },
+    { "key": "adminPassword", "value": "Admin@123" },
+    { "key": "run", "value": "" },
+    { "key": "adminToken", "value": "" },
+    { "key": "facultyToken", "value": "" },
+    { "key": "studentToken", "value": "" },
+    { "key": "studentId", "value": "" },
+    { "key": "pendingFacultyId", "value": "" },
+    { "key": "questionId", "value": "" },
+    { "key": "programmingQuestionId", "value": "" },
+    { "key": "tempQuestionId", "value": "" },
+    { "key": "examId", "value": "" },
+    { "key": "attemptId", "value": "" },
+    { "key": "examQuestionId", "value": "" },
+    { "key": "programmingExamQuestionId", "value": "" },
+    { "key": "correctOption", "value": "" },
+    { "key": "startTime", "value": "" },
+    { "key": "endTime", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Auth",
+      "item": [
+        {
+          "name": "Login as admin",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('200 OK', () => pm.response.to.have.status(200));",
+            "const b = pm.response.json();",
+            "pm.test('role is ADMIN and a token is returned', () => { pm.expect(b.role).to.eql('ADMIN'); pm.expect(b.token).to.be.a('string'); });",
+            "pm.test('HttpOnly cookie is set', () => pm.expect(pm.response.headers.get('Set-Cookie')).to.include('HttpOnly'));",
+            "pm.collectionVariables.set('adminToken', b.token);",
+            "pm.collectionVariables.set('run', String(Date.now()).slice(-7));"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"{{adminPassword}}\"\n}" },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Admin creates faculty account",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('201 Created', () => pm.response.to.have.status(201));",
+            "pm.test('role is FACULTY', () => pm.expect(pm.response.json().role).to.eql('FACULTY'));",
+            "pm.test('password hash is never returned', () => pm.expect(pm.response.text()).not.to.include('password'));"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"faculty{{run}}\",\n  \"email\": \"faculty{{run}}@exam.local\",\n  \"password\": \"Faculty@123\",\n  \"fullName\": \"Dr. Faculty {{run}}\",\n  \"role\": \"FACULTY\"\n}" },
+            "url": "{{baseUrl}}/api/auth/users"
+          }
+        },
+        {
+          "name": "Login as faculty",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('200 OK', () => pm.response.to.have.status(200));",
+            "pm.collectionVariables.set('facultyToken', pm.response.json().token);"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"faculty{{run}}\",\n  \"password\": \"Faculty@123\"\n}" },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Student self-registration",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('201 Created', () => pm.response.to.have.status(201));",
+            "pm.test('always a STUDENT', () => pm.expect(pm.response.json().role).to.eql('STUDENT'));",
+            "pm.collectionVariables.set('studentId', pm.response.json().id);"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"student{{run}}\",\n  \"email\": \"student{{run}}@exam.local\",\n  \"password\": \"Student@123\",\n  \"fullName\": \"Student {{run}}\"\n}" },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        },
+        {
+          "name": "Register duplicate username (409)",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('409 Conflict', () => pm.response.to.have.status(409));"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"student{{run}}\",\n  \"email\": \"other{{run}}@exam.local\",\n  \"password\": \"Student@123\",\n  \"fullName\": \"Dup\"\n}" },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        },
+        {
+          "name": "Register with invalid data (400)",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('400 Bad Request', () => pm.response.to.have.status(400));",
+            "const e = pm.response.json().errors;",
+            "pm.test('field errors returned', () => { pm.expect(e).to.have.property('email'); pm.expect(e).to.have.property('password'); });"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"x\",\n  \"email\": \"not-an-email\",\n  \"password\": \"123\",\n  \"fullName\": \"\"\n}" },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        },
+        {
+          "name": "Login as student",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('200 OK', () => pm.response.to.have.status(200));",
+            "pm.collectionVariables.set('studentToken', pm.response.json().token);"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"student{{run}}\",\n  \"password\": \"Student@123\"\n}" },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Current user (me)",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('200 OK', () => pm.response.to.have.status(200));",
+            "pm.test('is the student', () => pm.expect(pm.response.json().username).to.eql('student' + pm.collectionVariables.get('run')));"
+          ] } }],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }],
+            "url": "{{baseUrl}}/api/auth/me"
+          }
+        },
+        {
+          "name": "List users (admin)",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('200 OK', () => pm.response.to.have.status(200));",
+            "pm.test('array of users', () => pm.expect(pm.response.json()).to.be.an('array').that.is.not.empty);"
+          ] } }],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/auth/users"
+          }
+        }
+      ]
+    },
+    {
+      "name": "1b. Faculty self-registration and admin approval",
+      "item": [
+        {
+          "name": "Faculty self-registers (PENDING)",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('201 Created', () => pm.response.to.have.status(201));",
+            "pm.test('created as PENDING FACULTY', () => { pm.expect(pm.response.json().role).to.eql('FACULTY'); pm.expect(pm.response.json().status).to.eql('PENDING'); });",
+            "pm.collectionVariables.set('pendingFacultyId', pm.response.json().id);"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"newfaculty{{run}}\",\n  \"email\": \"newfaculty{{run}}@college.edu\",\n  \"password\": \"Faculty@123\",\n  \"fullName\": \"Dr. New Faculty {{run}}\",\n  \"role\": \"FACULTY\"\n}" },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        },
+        {
+          "name": "Login before approval (403)",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('403 Forbidden', () => pm.response.to.have.status(403));",
+            "pm.test('explains approval is pending', () => pm.expect(pm.response.json().message).to.include('awaiting administrator approval'));"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"newfaculty{{run}}\",\n  \"password\": \"Faculty@123\"\n}" },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Self-register as ADMIN (400)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('400 Bad Request', () => pm.response.to.have.status(400));"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"fakeadmin{{run}}\",\n  \"email\": \"fakeadmin{{run}}@college.edu\",\n  \"password\": \"Secret@123\",\n  \"fullName\": \"Fake\",\n  \"role\": \"ADMIN\"\n}" },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        },
+        {
+          "name": "Pending approvals (admin)",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('200 OK', () => pm.response.to.have.status(200));",
+            "pm.test('contains the new faculty', () => pm.expect(pm.response.json().map(u => u.username)).to.include('newfaculty' + pm.collectionVariables.get('run')));"
+          ] } }],
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/api/auth/users/pending" }
+        },
+        {
+          "name": "Approve faculty (admin)",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('200 OK', () => pm.response.to.have.status(200));",
+            "pm.test('now ACTIVE, reviewed by admin', () => { pm.expect(pm.response.json().status).to.eql('ACTIVE'); pm.expect(pm.response.json().reviewedBy).to.eql('admin'); });"
+          ] } }],
+          "request": { "method": "PUT", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/api/auth/users/{{pendingFacultyId}}/approve" }
+        },
+        {
+          "name": "Login after approval (200)",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('200 OK', () => pm.response.to.have.status(200));",
+            "pm.test('role FACULTY', () => pm.expect(pm.response.json().role).to.eql('FACULTY'));"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"newfaculty{{run}}\",\n  \"password\": \"Faculty@123\"\n}" },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Security (unauthorized and forbidden)",
+      "item": [
+        {
+          "name": "No token (401)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('401 Unauthorized', () => pm.response.to.have.status(401));"] } }],
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/exams" }
+        },
+        {
+          "name": "Tampered token (401)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('401 Unauthorized', () => pm.response.to.have.status(401));"] } }],
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}x" }], "url": "{{baseUrl}}/api/exams" }
+        },
+        {
+          "name": "Wrong password (401)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('401 Unauthorized', () => pm.response.to.have.status(401));"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"wrong\"\n}" },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Student opens question bank (403)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('403 Forbidden', () => pm.response.to.have.status(403));"] } }],
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }], "url": "{{baseUrl}}/api/questions" }
+        },
+        {
+          "name": "Student creates exam (403)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('403 Forbidden', () => pm.response.to.have.status(403));"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{studentToken}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Hack\",\n  \"subject\": \"X\",\n  \"durationMinutes\": 10,\n  \"questionIds\": [1]\n}" },
+            "url": "{{baseUrl}}/api/exams"
+          }
+        },
+        {
+          "name": "Faculty creates admin (403)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('403 Forbidden', () => pm.response.to.have.status(403));"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{facultyToken}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"evil{{run}}\",\n  \"email\": \"evil{{run}}@x.com\",\n  \"password\": \"Secret@123\",\n  \"fullName\": \"Evil\",\n  \"role\": \"ADMIN\"\n}" },
+            "url": "{{baseUrl}}/api/auth/users"
+          }
+        },
+        {
+          "name": "Malformed JSON body (400, not 401)",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('400 Bad Request', () => pm.response.to.have.status(400));",
+            "pm.test('clear message', () => pm.expect(pm.response.json().message).to.eql('Malformed request body'));"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"username\": broken" },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        },
+        {
+          "name": "Internal endpoint via gateway (404)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('404, internal APIs are not exposed', () => pm.response.to.have.status(404));"] } }],
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/internal/exams/1/full" }
+        }
+      ]
+    },
+    {
+      "name": "3. Question bank",
+      "item": [
+        {
+          "name": "Create MCQ question",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('201 Created', () => pm.response.to.have.status(201));",
+            "const b = pm.response.json();",
+            "pm.test('stored with answer key', () => pm.expect(b.correctOption).to.eql('B'));",
+            "pm.collectionVariables.set('questionId', b.id);"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{facultyToken}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"type\": \"MCQ\",\n  \"subject\": \"Java-{{run}}\",\n  \"topic\": \"JVM\",\n  \"difficulty\": \"EASY\",\n  \"text\": \"Which component executes Java bytecode?\",\n  \"marks\": 1,\n  \"optionA\": \"javac\",\n  \"optionB\": \"JVM\",\n  \"optionC\": \"JDK installer\",\n  \"optionD\": \"Maven\",\n  \"correctOption\": \"B\"\n}" },
+            "url": "{{baseUrl}}/api/questions"
+          }
+        },
+        {
+          "name": "Create programming question",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('201 Created', () => pm.response.to.have.status(201));",
+            "pm.collectionVariables.set('programmingQuestionId', pm.response.json().id);"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{facultyToken}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"type\": \"PROGRAMMING\",\n  \"subject\": \"Java-{{run}}\",\n  \"difficulty\": \"HARD\",\n  \"text\": \"Write a method that reverses a string.\",\n  \"marks\": 10,\n  \"sampleInput\": \"hello\",\n  \"sampleOutput\": \"olleh\"\n}" },
+            "url": "{{baseUrl}}/api/questions"
+          }
+        },
+        {
+          "name": "Create MCQ without options (400)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('400 Bad Request', () => pm.response.to.have.status(400));"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{facultyToken}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"type\": \"MCQ\",\n  \"subject\": \"Java\",\n  \"difficulty\": \"EASY\",\n  \"text\": \"Incomplete\",\n  \"marks\": 1\n}" },
+            "url": "{{baseUrl}}/api/questions"
+          }
+        },
+        {
+          "name": "Search questions by subject",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('200 OK', () => pm.response.to.have.status(200));",
+            "pm.test('both questions found', () => pm.expect(pm.response.json().length).to.eql(2));"
+          ] } }],
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{facultyToken}}" }], "url": "{{baseUrl}}/api/questions?subject=Java-{{run}}" }
+        },
+        {
+          "name": "Get question by id",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }],
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{facultyToken}}" }], "url": "{{baseUrl}}/api/questions/{{questionId}}" }
+        },
+        {
+          "name": "Update question",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('200 OK', () => pm.response.to.have.status(200));",
+            "pm.test('updated', () => pm.expect(pm.response.json().difficulty).to.eql('MEDIUM'));"
+          ] } }],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{facultyToken}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"type\": \"MCQ\",\n  \"subject\": \"Java-{{run}}\",\n  \"topic\": \"JVM\",\n  \"difficulty\": \"MEDIUM\",\n  \"text\": \"Which component executes Java bytecode?\",\n  \"marks\": 1,\n  \"optionA\": \"javac\",\n  \"optionB\": \"JVM\",\n  \"optionC\": \"JDK installer\",\n  \"optionD\": \"Maven\",\n  \"correctOption\": \"B\"\n}" },
+            "url": "{{baseUrl}}/api/questions/{{questionId}}"
+          }
+        },
+        {
+          "name": "List subjects",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('contains our subject', () => pm.expect(pm.response.json()).to.include('Java-' + pm.collectionVariables.get('run')));"] } }],
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{facultyToken}}" }], "url": "{{baseUrl}}/api/questions/subjects" }
+        },
+        {
+          "name": "Create then delete a question",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('201 Created', () => pm.response.to.have.status(201));",
+            "pm.collectionVariables.set('tempQuestionId', pm.response.json().id);"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{facultyToken}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"type\": \"MCQ\",\n  \"subject\": \"Temp-{{run}}\",\n  \"difficulty\": \"EASY\",\n  \"text\": \"To be deleted\",\n  \"marks\": 1,\n  \"optionA\": \"a\",\n  \"optionB\": \"b\",\n  \"optionC\": \"c\",\n  \"optionD\": \"d\",\n  \"correctOption\": \"A\"\n}" },
+            "url": "{{baseUrl}}/api/questions"
+          }
+        },
+        {
+          "name": "Delete question",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('204 No Content', () => pm.response.to.have.status(204));"] } }],
+          "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{facultyToken}}" }], "url": "{{baseUrl}}/api/questions/{{tempQuestionId}}" }
+        }
+      ]
+    },
+    {
+      "name": "4. Exams",
+      "item": [
+        {
+          "name": "Create exam from question ids",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('201 Created', () => pm.response.to.have.status(201));",
+            "const b = pm.response.json();",
+            "pm.test('2 questions, 11 marks, DRAFT', () => { pm.expect(b.questions.length).to.eql(2); pm.expect(b.exam.totalMarks).to.eql(11); pm.expect(b.exam.status).to.eql('DRAFT'); });",
+            "pm.collectionVariables.set('examId', b.exam.id);"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{facultyToken}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Java Assessment {{run}}\",\n  \"subject\": \"Java-{{run}}\",\n  \"description\": \"Answer all questions\",\n  \"durationMinutes\": 60,\n  \"questionIds\": [{{questionId}}, {{programmingQuestionId}}]\n}" },
+            "url": "{{baseUrl}}/api/exams"
+          }
+        },
+        {
+          "name": "Create exam with unknown question (400)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('400 Bad Request', () => pm.response.to.have.status(400));"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{facultyToken}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Bad\",\n  \"subject\": \"Java\",\n  \"durationMinutes\": 60,\n  \"questionIds\": [999999999]\n}" },
+            "url": "{{baseUrl}}/api/exams"
+          }
+        },
+        {
+          "name": "Schedule exam (window opens now)",
+          "event": [
+            { "listen": "prerequest", "script": { "exec": [
+              "const pad = n => String(n).padStart(2, '0');",
+              "const fmt = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;",
+              "pm.collectionVariables.set('startTime', fmt(new Date(Date.now() - 60000)));",
+              "pm.collectionVariables.set('endTime', fmt(new Date(Date.now() + 120 * 60000)));"
+            ] } },
+            { "listen": "test", "script": { "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('SCHEDULED', () => pm.expect(pm.response.json().status).to.eql('SCHEDULED'));"
+            ] } }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{facultyToken}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"startTime\": \"{{startTime}}\",\n  \"endTime\": \"{{endTime}}\"\n}" },
+            "url": "{{baseUrl}}/api/exams/{{examId}}/schedule"
+          }
+        },
+        {
+          "name": "List exams (student sees scheduled only)",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('200 OK', () => pm.response.to.have.status(200));",
+            "pm.test('all SCHEDULED', () => pm.response.json().forEach(e => pm.expect(e.status).to.eql('SCHEDULED')));"
+          ] } }],
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }], "url": "{{baseUrl}}/api/exams" }
+        },
+        {
+          "name": "Get exam summary",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }],
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }], "url": "{{baseUrl}}/api/exams/{{examId}}" }
+        },
+        {
+          "name": "Exam detail with answer key (faculty)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }],
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{facultyToken}}" }], "url": "{{baseUrl}}/api/exams/{{examId}}/detail" }
+        },
+        {
+          "name": "Exam detail as student (403)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('403 Forbidden', () => pm.response.to.have.status(403));"] } }],
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }], "url": "{{baseUrl}}/api/exams/{{examId}}/detail" }
+        }
+      ]
+    },
+    {
+      "name": "5. Online exam and auto evaluation",
+      "item": [
+        {
+          "name": "Start exam (timer starts)",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('200 OK', () => pm.response.to.have.status(200));",
+            "const b = pm.response.json();",
+            "pm.test('timer is about 60 minutes', () => pm.expect(b.remainingSeconds).to.be.within(3500, 3600));",
+            "pm.test('no answer key sent to the student', () => pm.expect(pm.response.text()).not.to.include('correctOption'));",
+            "pm.collectionVariables.set('attemptId', b.attemptId);",
+            "const mcq = b.questions.find(q => q.type === 'MCQ');",
+            "const prog = b.questions.find(q => q.type === 'PROGRAMMING');",
+            "pm.collectionVariables.set('examQuestionId', mcq.id);",
+            "pm.collectionVariables.set('programmingExamQuestionId', prog.id);"
+          ] } }],
+          "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }], "url": "{{baseUrl}}/api/assessments/start/{{examId}}" }
+        },
+        {
+          "name": "Save MCQ answer",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('204 No Content', () => pm.response.to.have.status(204));"] } }],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{studentToken}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"examQuestionId\": {{examQuestionId}},\n  \"selectedOption\": \"B\"\n}" },
+            "url": "{{baseUrl}}/api/assessments/attempts/{{attemptId}}/answers"
+          }
+        },
+        {
+          "name": "Save programming answer",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('204 No Content', () => pm.response.to.have.status(204));"] } }],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{studentToken}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"examQuestionId\": {{programmingExamQuestionId}},\n  \"codeAnswer\": \"String reverse(String s) { return new StringBuilder(s).reverse().toString(); }\"\n}" },
+            "url": "{{baseUrl}}/api/assessments/attempts/{{attemptId}}/answers"
+          }
+        },
+        {
+          "name": "Resume attempt",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('200 OK', () => pm.response.to.have.status(200));",
+            "pm.test('answers restored', () => pm.expect(pm.response.json().answers.length).to.eql(2));"
+          ] } }],
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }], "url": "{{baseUrl}}/api/assessments/attempts/{{attemptId}}" }
+        },
+        {
+          "name": "Submit exam (automatic evaluation)",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('200 OK', () => pm.response.to.have.status(200));",
+            "const b = pm.response.json();",
+            "pm.test('MCQ auto-graded: 1 of 11 so far', () => { pm.expect(b.score).to.eql(1); pm.expect(b.totalMarks).to.eql(11); });",
+            "pm.test('programming answer awaits review', () => pm.expect(b.pendingReview).to.eql(true));"
+          ] } }],
+          "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }], "url": "{{baseUrl}}/api/assessments/attempts/{{attemptId}}/submit" }
+        },
+        {
+          "name": "Answer after submit (409)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('409 Conflict', () => pm.response.to.have.status(409));"] } }],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{studentToken}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"examQuestionId\": {{examQuestionId}},\n  \"selectedOption\": \"A\"\n}" },
+            "url": "{{baseUrl}}/api/assessments/attempts/{{attemptId}}/answers"
+          }
+        },
+        {
+          "name": "My attempts",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }],
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }], "url": "{{baseUrl}}/api/assessments/my" }
+        },
+        {
+          "name": "Attempts for exam (faculty)",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('200 OK', () => pm.response.to.have.status(200));",
+            "pm.test('one attempt', () => pm.expect(pm.response.json().length).to.eql(1));"
+          ] } }],
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{facultyToken}}" }], "url": "{{baseUrl}}/api/assessments/exam/{{examId}}/attempts" }
+        },
+        {
+          "name": "Review attempt (faculty)",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('200 OK', () => pm.response.to.have.status(200));",
+            "pm.test('answers with answer key', () => pm.expect(pm.response.json().answers.length).to.eql(2));"
+          ] } }],
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{facultyToken}}" }], "url": "{{baseUrl}}/api/assessments/attempts/{{attemptId}}/review" }
+        },
+        {
+          "name": "Grade programming answer (faculty)",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('200 OK', () => pm.response.to.have.status(200));",
+            "const a = pm.response.json().attempt;",
+            "pm.test('score now 9 of 11, review complete', () => { pm.expect(a.score).to.eql(9); pm.expect(a.pendingReview).to.eql(false); });"
+          ] } }],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{facultyToken}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"examQuestionId\": {{programmingExamQuestionId}},\n  \"marks\": 8\n}" },
+            "url": "{{baseUrl}}/api/assessments/attempts/{{attemptId}}/grade"
+          }
+        },
+        {
+          "name": "Grade above maximum (400)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('400 Bad Request', () => pm.response.to.have.status(400));"] } }],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{facultyToken}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"examQuestionId\": {{programmingExamQuestionId}},\n  \"marks\": 50\n}" },
+            "url": "{{baseUrl}}/api/assessments/attempts/{{attemptId}}/grade"
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Results and analytics (via Kafka)",
+      "item": [
+        {
+          "name": "My results",
+          "event": [
+            { "listen": "prerequest", "script": { "exec": ["// give the Kafka consumer a moment", "setTimeout(() => {}, 3000);"] } },
+            { "listen": "test", "script": { "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "const r = pm.response.json().find(x => x.examId == pm.collectionVariables.get('examId'));",
+              "pm.test('result generated: 9/11 = 81.82%, grade A', () => { pm.expect(r.score).to.eql(9); pm.expect(r.percentage).to.eql(81.82); pm.expect(r.grade).to.eql('A'); pm.expect(r.passed).to.eql(true); });"
+            ] } }
+          ],
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }], "url": "{{baseUrl}}/api/results/me" }
+        },
+        {
+          "name": "Exam results with rank (faculty)",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('200 OK', () => pm.response.to.have.status(200));",
+            "pm.test('ranked', () => pm.expect(pm.response.json()[0].rank).to.eql(1));"
+          ] } }],
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{facultyToken}}" }], "url": "{{baseUrl}}/api/results/exam/{{examId}}" }
+        },
+        {
+          "name": "Exam analytics (faculty)",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('200 OK', () => pm.response.to.have.status(200));",
+            "pm.test('grade distribution present', () => pm.expect(pm.response.json().gradeDistribution).to.have.property('A'));"
+          ] } }],
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{facultyToken}}" }], "url": "{{baseUrl}}/api/results/analytics/exam/{{examId}}" }
+        },
+        {
+          "name": "Student performance analytics",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('200 OK', () => pm.response.to.have.status(200));",
+            "pm.test('trend has data', () => pm.expect(pm.response.json().trend.length).to.be.above(0));"
+          ] } }],
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }], "url": "{{baseUrl}}/api/results/analytics/student/{{studentId}}" }
+        },
+        {
+          "name": "Another student's results (403)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('403 Forbidden', () => pm.response.to.have.status(403));"] } }],
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }], "url": "{{baseUrl}}/api/results/student/1" }
+        }
+      ]
+    },
+    {
+      "name": "7. Notifications (via Kafka)",
+      "item": [
+        {
+          "name": "My notifications",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('200 OK', () => pm.response.to.have.status(200));",
+            "const types = pm.response.json().map(n => n.type);",
+            "pm.test('welcome, exam scheduled and result notifications', () => { pm.expect(types).to.include('WELCOME'); pm.expect(types).to.include('EXAM_SCHEDULED'); pm.expect(types).to.include('RESULT'); });"
+          ] } }],
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }], "url": "{{baseUrl}}/api/notifications/me" }
+        }
+      ]
+    },
+    {
+      "name": "8. Health and circuit breakers (direct to services)",
+      "item": [
+        {
+          "name": "Exam service health",
+          "request": { "method": "GET", "header": [], "url": "http://localhost:8083/actuator/health" }
+        },
+        {
+          "name": "Exam service circuit breakers",
+          "request": { "method": "GET", "header": [], "url": "http://localhost:8083/actuator/circuitbreakers" }
+        },
+        {
+          "name": "Assessment service circuit breakers",
+          "request": { "method": "GET", "header": [], "url": "http://localhost:8084/actuator/circuitbreakers" }
+        },
+        {
+          "name": "Eureka registered apps",
+          "request": { "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }], "url": "http://localhost:8761/eureka/apps" }
+        }
+      ]
+    }
+  ]
+}

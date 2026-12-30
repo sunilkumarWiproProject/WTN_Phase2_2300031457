@@ -1,0 +1,51 @@
+server:
+  port: 8086
+
+spring:
+  application:
+    name: notification-service
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/notification_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true}
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:root}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  kafka:
+    bootstrap-servers: ${KAFKA_SERVERS:localhost:9092}
+    consumer:
+      group-id: notification-service
+      auto-offset-reset: earliest
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+
+management:
+  info:
+    env:
+      enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:change-this-secret-to-at-least-32-characters-long-please}
+  internal:
+    key: ${INTERNAL_KEY:internal-service-key}
+
+# Shown when the instance link on the Eureka dashboard is clicked (/actuator/info)
+info:
+  app:
+    name: notification-service
+    project: Online Examination and Assessment System
+    module: NotificationService
+    description: Creates notifications (and logs emails) for registration, exam scheduling and published results
+    endpoints: GET /api/notifications/me
+    kafka: consumes user-registered, exam-scheduled, result-published
+    database: notification_db
+    port: ${server.port}
