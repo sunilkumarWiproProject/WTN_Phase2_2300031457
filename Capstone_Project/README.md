@@ -31,7 +31,6 @@ evaluate student performance**, and **students take timed exams online and get t
 11. [Testing](#testing)
 12. [Mapping to the capstone template](#mapping-to-the-capstone-template)
 13. [Documentation index](#documentation-index)
-14. [Troubleshooting](#troubleshooting)
 
 ---
 
@@ -367,16 +366,3 @@ and keeps every part of the template. Exercise-by-exercise details:
 | [07-demo-script.md](Backend/documentation/07-demo-script.md) | Demonstration script and screenshot checklist |
 | [08-template-mapping.md](Backend/documentation/08-template-mapping.md) | How the student / course / marks template maps to this project, exercise by exercise |
 | [postman-requests.md](Backend/documentation/postman-requests.md) | All 60 Postman requests with expected status codes |
-
----
-
-## Troubleshooting
-
-| Symptom | Fix |
-|---------|-----|
-| Website says "Cannot reach the server" | The backend is still starting. Wait until `start-all.ps1` prints **READY**. |
-| "Set a new password" appears for admin | Expected on first sign-in; choose a new password. |
-| A service is missing in Eureka | Check `Backend\logs\<service>.log`; restart one service with `.\scripts\restart-service.ps1 <name>`. |
-| `docker` not found / Kafka not running | Open Docker Desktop and wait until it is running, then run `start-all.ps1` again. |
-| Port already in use | Another program uses the port. The gateway port can be changed with `GATEWAY_PORT`. |
-| Scripts are blocked | Run `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` in that terminal. |
