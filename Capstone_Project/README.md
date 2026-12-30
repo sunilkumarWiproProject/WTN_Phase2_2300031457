@@ -19,6 +19,7 @@ evaluate student performance**, and **students take timed exams online and get t
 ## Contents
 
 1. [Features](#features)
+   - [Screenshots](#screenshots)
 2. [Architecture](#architecture)
 3. [Technology stack](#technology-stack)
 4. [Project structure](#project-structure)
@@ -47,6 +48,52 @@ evaluate student performance**, and **students take timed exams online and get t
 | **Result Generation** | Percentage, grade (A+ to F), pass/fail (40%), ranking with ties, published through Kafka. |
 | **Student Performance Analytics** | Per-exam averages, highest/lowest, pass rate, grade distribution; per-student trend over time. |
 | **Notifications** | Welcome, approval requests, approval decisions, exam scheduled and result notifications, driven by Kafka events. |
+
+### Screenshots
+
+All images are in [`Screenshots/`](Screenshots).
+
+**Faculty registration and admin approval**
+
+| Faculty registration submitted | Admin dashboard: approval pending |
+|---|---|
+| ![Faculty registration submitted](Screenshots/01-faculty-registration-submitted.png) | ![Admin dashboard with pending approval](Screenshots/02-admin-dashboard-approval-pending.png) |
+
+| Faculty approval request | User management |
+|---|---|
+| ![Faculty approval request](Screenshots/03-admin-faculty-approval-request.png) | ![User management](Screenshots/04-admin-user-management.png) |
+
+**Faculty: workflow, exam creation and scheduling**
+
+| Faculty dashboard | Create exam wizard |
+|---|---|
+| ![Faculty dashboard](Screenshots/05-faculty-dashboard.png) | ![Create exam wizard](Screenshots/06-faculty-create-exam-wizard.png) |
+
+| Examinations |
+|---|
+| ![Examinations list](Screenshots/07-faculty-examinations.png) |
+
+**Student: dashboard and results**
+
+| Student dashboard | Student results |
+|---|---|
+| ![Student dashboard](Screenshots/08-student-dashboard.png) | ![Student results](Screenshots/09-student-results.png) |
+
+**Results, analytics and administration**
+
+| Results and analytics | Admin dashboard |
+|---|---|
+| ![Results and analytics](Screenshots/10-results-and-analytics.png) | ![Admin dashboard](Screenshots/11-admin-dashboard.png) |
+
+**Infrastructure: API gateway, Eureka, Kafka and MySQL**
+
+| API gateway | Eureka service registry |
+|---|---|
+| ![API gateway](Screenshots/12-api-gateway.png) | ![Eureka dashboard](Screenshots/13-eureka-dashboard.png) |
+
+| Kafka UI | MySQL (database per service) |
+|---|---|
+| ![Kafka UI](Screenshots/14-kafka-ui.png) | ![MySQL Workbench](Screenshots/15-mysql-database.png) |
 
 ---
 
@@ -109,6 +156,7 @@ Full details: [Backend/documentation/01-architecture.md](Backend/documentation/0
 ```
 Capstone_Project/
 ├── README.md
+├── Screenshots/                  Screenshots of the application and infrastructure
 ├── Frontend/                     React + TypeScript web application (Vite, port 5173)
 │   └── src/  (pages, components, api client, auth, tests)
 └── Backend/
