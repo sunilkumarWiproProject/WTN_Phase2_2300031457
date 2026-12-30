@@ -53,6 +53,12 @@ evaluate student performance**, and **students take timed exams online and get t
 
 All images are in [`Capstone_Outputs/`](Capstone_Outputs).
 
+**Sign in**
+
+| Login page |
+|---|
+| ![Login page](Capstone_Outputs/00-login-page.png) |
+
 **Faculty registration and admin approval**
 
 | Faculty registration submitted | Admin dashboard: approval pending |
@@ -94,6 +100,16 @@ All images are in [`Capstone_Outputs/`](Capstone_Outputs).
 | Kafka UI | MySQL (database per service) |
 |---|---|
 | ![Kafka UI](Capstone_Outputs/14-kafka-ui.png) | ![MySQL Workbench](Capstone_Outputs/15-mysql-database.png) |
+
+**Swagger UI: interactive API documentation for all six services**
+
+| Swagger UI: service selector and API gateway server | Auth-service endpoints |
+|---|---|
+| ![Swagger UI overview](Capstone_Outputs/16-swagger-ui-overview.png) | ![Swagger auth endpoints](Capstone_Outputs/17-swagger-auth-endpoints.png) |
+
+| Request and response schemas |
+|---|
+| ![Swagger schemas](Capstone_Outputs/18-swagger-schemas.png) |
 
 ---
 
